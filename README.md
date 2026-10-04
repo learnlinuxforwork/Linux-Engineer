@@ -15,6 +15,18 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 ---
 
+## 🔒 Access, license and terms
+
+> [!IMPORTANT]
+> **This repository is private.** To request access, contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
+>
+> - **License:** GNU AGPL v3.0 or later. See [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
+> - **Terms and conditions:** by using this project you agree to the [Learn Linux for Work terms](https://learnlinuxforwork.com/terms).
+> - **Support:** [Support Learn Linux for Work](https://pay.sheastech.io/b/aEU039dindBv6UU14l). An open source project of Shea's Tech, LLC.
+> - **Links:** [Learn Linux for Work Linktree](https://linktr.ee/learnlinuxforwork) · [Shea's Tech Linktree](https://linktr.ee/sheastech)
+
+---
+
 ## 📑 Contents
 
 - [Supported systems](#-supported-systems)
