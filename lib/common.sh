@@ -55,8 +55,10 @@ step() {
     fi
 }
 
+# Names that aren't components (e.g. nixos-rebuild) always run.
 component_enabled() {
     local name="${1,,}" c
+    [[ " ${COMPONENTS[*]} " == *" $name "* ]] || return 0
     if [ -n "${ONLY:-}" ]; then
         for c in ${ONLY//,/ }; do [ "${c,,}" = "$name" ] && return 0; done
         return 1

@@ -35,3 +35,11 @@ install_claude_code() {
     bash "$tmp"
     rm -f "$tmp"
 }
+
+# Newest VirtualBox release line from Oracle, e.g. "7.2" (package virtualbox-7.2).
+vbox_series() {
+    local latest
+    latest=$(curl -fsSL https://download.virtualbox.org/virtualbox/LATEST.TXT)
+    [[ "$latest" =~ ^[0-9]+\.[0-9]+ ]] || { warn "Couldn't read the latest VirtualBox version"; return 1; }
+    echo "${BASH_REMATCH[0]}"
+}

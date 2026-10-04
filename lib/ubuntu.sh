@@ -72,6 +72,20 @@ ubuntu_docker() {
     sudo usermod -aG docker "$USER"
 }
 
+# Oracle's repo; installs the newest release line (rerun to move to a new one).
+# Kernel modules are built by the package for the running kernel.
+ubuntu_virtualbox() {
+    local series
+    series=$(vbox_series)
+    add_apt_repo virtualbox https://www.virtualbox.org/download/oracle_vbox_2016.asc \
+        "deb [arch=amd64 signed-by=KEYRING] https://download.virtualbox.org/virtualbox/debian $UBUNTU_CODENAME contrib"
+    sudo apt-get update
+    pkg_install build-essential "linux-headers-$(uname -r)" || pkg_install build-essential linux-headers-generic
+    pkg_install "virtualbox-$series"
+    sudo usermod -aG vboxusers "$USER"
+    VBoxManage --version
+}
+
 ubuntu_kubectl() {
     local minor
     minor=$(curl -fsSL https://dl.k8s.io/release/stable.txt | cut -d. -f1,2)

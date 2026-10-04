@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Linux Engineer desktop setup for Ubuntu 26.04 LTS and Rocky Linux 10.
+# Linux Engineer desktop setup for Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10
+# and NixOS 26.05.
 # Run from a terminal on a fresh install, as your normal user:
 #
 #   ./install.sh                 check the hardware, then install everything
@@ -17,7 +18,7 @@ export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 . "$REPO_DIR/lib/apps.sh"
 
 COMPONENTS=(base flatpak network firewall vscode awscli gcloud terraform ansible docker
-            kubectl helm gh claude-code kooha mattermost onlyoffice vlc surfshark obs)
+            virtualbox kubectl helm gh claude-code kooha mattermost onlyoffice vlc surfshark obs)
 
 usage() {
     sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
@@ -66,7 +67,8 @@ fi
 
 case "$OS_FAMILY" in
     debian) . "$REPO_DIR/lib/ubuntu.sh"; P=ubuntu ;;
-    rhel)   . "$REPO_DIR/lib/rocky.sh";  P=rocky ;;
+    rhel)   . "$REPO_DIR/lib/rhel.sh";   P=rhel ;;
+    nixos)  . "$REPO_DIR/lib/nixos.sh";  P=nixos ;;
 esac
 
 LOG="$HOME/linux-engineer-install-$(date +%Y%m%d-%H%M%S).log"
@@ -76,26 +78,33 @@ confirm "Install the Linux Engineer desktop on $OS_NAME?" || exit 1
 sudo_keepalive
 trap '[ -n "${SUDO_KEEPALIVE_PID:-}" ] && kill "$SUDO_KEEPALIVE_PID" 2>/dev/null' EXIT
 
-step base        "${P}_base"
-step flatpak     setup_flathub
-step network     "${P}_network"
-step firewall    "${P}_firewall"
-step vscode      "${P}_vscode"
-step awscli      install_awscli
-step gcloud      "${P}_gcloud"
-step terraform   "${P}_terraform"
-step ansible     "${P}_ansible"
-step docker      "${P}_docker"
-step kubectl     "${P}_kubectl"
-step helm        install_helm
-step gh          "${P}_gh"
-step claude-code install_claude_code
-step kooha       install_kooha
-step mattermost  install_mattermost
-step onlyoffice  install_onlyoffice
-step vlc         "${P}_vlc"
-step surfshark   "${P}_surfshark"
-step obs         "${P}_obs"
+if [ "$OS_FAMILY" = nixos ]; then
+    # One declarative rebuild installs every selected component.
+    step nixos-rebuild nixos_rebuild
+    step obs           nixos_obs
+else
+    step base        "${P}_base"
+    step flatpak     setup_flathub
+    step network     "${P}_network"
+    step firewall    "${P}_firewall"
+    step vscode      "${P}_vscode"
+    step awscli      install_awscli
+    step gcloud      "${P}_gcloud"
+    step terraform   "${P}_terraform"
+    step ansible     "${P}_ansible"
+    step docker      "${P}_docker"
+    step virtualbox  "${P}_virtualbox"
+    step kubectl     "${P}_kubectl"
+    step helm        install_helm
+    step gh          "${P}_gh"
+    step claude-code install_claude_code
+    step kooha       install_kooha
+    step mattermost  install_mattermost
+    step onlyoffice  install_onlyoffice
+    step vlc         "${P}_vlc"
+    step surfshark   "${P}_surfshark"
+    step obs         "${P}_obs"
+fi
 
 heading "Summary"
 [ ${#INSTALLED[@]} -gt 0 ] && ok   "Installed: ${INSTALLED[*]}"
@@ -105,7 +114,8 @@ heading "Summary"
 cat <<EOF
 
 Next steps:
-  1. Log out and back in (or reboot) so group changes (docker, wireshark) take effect.
+  1. Log out and back in (or reboot) so group changes (docker, wireshark, vboxusers) take effect.$(
+     [ "$OS_FAMILY" = nixos ] && printf '\n     NixOS: settings are in /etc/nixos/linux-engineer-settings.nix; Surfshark is\n     set up by importing its WireGuard/OpenVPN configs into NetworkManager.')
   2. Sign in to your tools:
        aws configure          gcloud init          gh auth login
        claude                 surfshark (open the app and log in)

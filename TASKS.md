@@ -41,7 +41,7 @@ Work through the levels in order. Each task names the tools it uses and a **✔ 
 - [ ] **Create a user and a shared folder.** Create a user `devtest` and a group `team`, and make `/srv/shared` writable only by `team`.
   *Tools:* `useradd`, `groupadd`, `chmod`, `chown` · *✔ Done when:* `devtest` can write there and other users can't.
 - [ ] **Install, inspect and remove a package.** Install `cowsay`, find which files it added, then remove it cleanly.
-  *Tools:* `apt` / `dnf` · *✔ Done when:* you can list a package's files before removing it.
+  *Tools:* `apt` / `dnf` (on NixOS: `nix-shell -p cowsay` to try it, then compare with adding it to your config) · *✔ Done when:* you can list a package's files before removing it, or explain why NixOS doesn't need to.
 - [ ] **Read the logs.** Follow the system journal live while you plug in a USB device or your webcam.
   *Tools:* `journalctl -f`, `dmesg -w` · *✔ Done when:* you can find the line where the device appeared.
 
@@ -49,12 +49,14 @@ Work through the levels in order. Each task names the tools it uses and a **✔ 
 
 - [ ] **Set up your editor.** Install the Remote-SSH, Docker, Terraform and YAML extensions in VS Code.
   *Tools:* VS Code · *✔ Done when:* you can open a folder on another machine over SSH.
+- [ ] **Build your first virtual machine.** Create a VirtualBox VM, install a second Linux distro in it, and take a snapshot before changing anything.
+  *Tools:* VirtualBox · *✔ Done when:* you can break the VM and roll it back with the snapshot.
 - [ ] **Use tmux.** Split the terminal into three panes (logs, editor, shell), then detach and reattach.
   *Tools:* tmux · *✔ Done when:* your session survives closing the terminal window.
 - [ ] **Record a how-to video.** Record a 2-minute screen walkthrough of one task above.
   *Tools:* OBS (or Kooha) · *✔ Done when:* the video plays in VLC with clear audio and in-sync video.
-- [ ] **Turn on the firewall and check it.** Open Gufw (Ubuntu) or firewall-config (Rocky) and confirm incoming connections are blocked.
-  *Tools:* Gufw / firewall-config · *✔ Done when:* you can explain the default rules.
+- [ ] **Turn on the firewall and check it.** Open Gufw (Ubuntu) or firewall-config (RHEL/Rocky), or read `networking.firewall` in your NixOS config, and confirm incoming connections are blocked.
+  *Tools:* Gufw / firewall-config / NixOS firewall (`sudo iptables -L` or `sudo nft list ruleset`) · *✔ Done when:* you can explain the default rules.
 
 ---
 
@@ -84,6 +86,10 @@ Work through the levels in order. Each task names the tools it uses and a **✔ 
   *Tools:* Git, `gh` · *✔ Done when:* the PR is merged without opening a browser.
 - [ ] **Run and manage a service.** Write a small systemd service that runs a script on boot, and read its logs.
   *Tools:* `systemctl`, `journalctl` · *✔ Done when:* it restarts by itself after you kill it.
+- [ ] **Roll back a change (NixOS).** Add a package to `/etc/nixos/linux-engineer-settings.nix` or your config, rebuild, then roll back with `sudo nixos-rebuild switch --rollback` or by picking the older generation at boot.
+  *Tools:* `nixos-rebuild`, `nix-env --list-generations --profile /nix/var/nix/profiles/system` · *✔ Done when:* you can move between two system generations and explain what changed.
+- [ ] **Register and update RHEL.** On RHEL, check your subscription and repos, then apply only security updates.
+  *Tools:* `rhc` / `subscription-manager`, `dnf updateinfo`, `dnf upgrade --security` · *✔ Done when:* you can list which advisories were applied.
 
 ### Containers
 
@@ -128,7 +134,7 @@ Work through the levels in order. Each task names the tools it uses and a **✔ 
 - [ ] **Add CI to a repo.** Add a GitHub Actions workflow that lints shell scripts and validates Terraform on every pull request.
   *Tools:* `gh`, ShellCheck, Terraform · *✔ Done when:* a bad commit fails the check.
 - [ ] **Lock down a server.** Allow only SSH and HTTPS through the firewall, and scan the server to confirm.
-  *Tools:* ufw / firewalld, nmap · *✔ Done when:* the scan from outside shows only ports 22 and 443.
+  *Tools:* ufw / firewalld / `networking.firewall.allowedTCPPorts` on NixOS, nmap · *✔ Done when:* the scan from outside shows only ports 22 and 443.
 - [ ] **Connect two sites with WireGuard.** Join two machines on different networks with a WireGuard tunnel.
   *Tools:* WireGuard, `ip`, Wireshark · *✔ Done when:* they reach each other by private IP, and Wireshark shows only encrypted traffic.
 - [ ] **Use AI help well.** Use Claude Code to explain an unfamiliar repo, write a Terraform module and review your own script.

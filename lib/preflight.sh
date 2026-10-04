@@ -20,20 +20,40 @@ detect_os() {
     OS_VERSION="${VERSION_ID:-unknown}"
     OS_NAME="${PRETTY_NAME:-$OS_ID $OS_VERSION}"
     case "$OS_ID" in
-        ubuntu) OS_FAMILY=debian ;;
-        rocky)  OS_FAMILY=rhel ;;
-        *)      OS_FAMILY=unsupported ;;
+        ubuntu)     OS_FAMILY=debian ;;
+        rhel|rocky) OS_FAMILY=rhel ;;
+        nixos)      OS_FAMILY=nixos ;;
+        *)          OS_FAMILY=unsupported ;;
     esac
 }
 
+# version_ge A B: true if version A >= B (e.g. 10.2 >= 10.2, 26.11 >= 26.05)
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }
+
 check_os() {
-    if [ "$OS_ID" = ubuntu ] && [ "$OS_VERSION" = "26.04" ]; then
-        pf_ok "OS: $OS_NAME"
-    elif [ "$OS_ID" = rocky ] && [ "${OS_VERSION%%.*}" = 10 ]; then
-        pf_ok "OS: $OS_NAME"
-    else
-        pf_fail "OS: $OS_NAME is not supported (needs Ubuntu 26.04 LTS or Rocky Linux 10)"
-    fi
+    local supported="needs Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 or NixOS 26.05+"
+    case "$OS_ID" in
+        ubuntu)
+            if [ "$OS_VERSION" = "26.04" ]; then pf_ok "OS: $OS_NAME"
+            else pf_fail "OS: $OS_NAME is not supported ($supported)"; fi ;;
+        rhel)
+            if [ "${OS_VERSION%%.*}" != 10 ]; then pf_fail "OS: $OS_NAME is not supported ($supported)"
+            elif version_ge "$OS_VERSION" 10.2; then pf_ok "OS: $OS_NAME"
+            else pf_warn "OS: $OS_NAME - tested on RHEL 10.2; run 'sudo dnf upgrade' first"; fi
+            if [ -s /etc/pki/consumer/cert.pem ]; then
+                pf_ok "Red Hat subscription: system is registered"
+            else
+                pf_fail "Red Hat subscription: not registered - run 'sudo rhc connect' or 'sudo subscription-manager register'"
+            fi ;;
+        rocky)
+            if [ "${OS_VERSION%%.*}" = 10 ]; then pf_ok "OS: $OS_NAME"
+            else pf_fail "OS: $OS_NAME is not supported ($supported)"; fi ;;
+        nixos)
+            if version_ge "${OS_VERSION}" 26.05; then pf_ok "OS: $OS_NAME"
+            else pf_fail "OS: $OS_NAME is not supported ($supported)"; fi ;;
+        *)
+            pf_fail "OS: $OS_NAME is not supported ($supported)" ;;
+    esac
     if [ "$(uname -m)" = x86_64 ]; then
         pf_ok "Architecture: x86_64"
     else
@@ -154,7 +174,13 @@ check_webcam_mic() {
 }
 
 check_network() {
-    if curl -fsS --max-time 10 -o /dev/null https://github.com; then
+    local reachable=1
+    if have curl; then
+        curl -fsS --max-time 10 -o /dev/null https://github.com || reachable=0
+    else
+        timeout 10 bash -c 'exec 3<>/dev/tcp/github.com/443' 2>/dev/null || reachable=0
+    fi
+    if [ "$reachable" = 1 ]; then
         pf_ok "Internet: connected"
     else
         pf_fail "Internet: cannot reach github.com"

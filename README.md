@@ -2,12 +2,14 @@
 
 # 🐧 Linux-Engineer
 
-**One script that turns a fresh Linux install into a ready-to-work desktop for a DevOps or Linux systems engineer.**
+**One script that turns a fresh Ubuntu, RHEL, Rocky Linux or NixOS install into a ready-to-work desktop for a DevOps or Linux systems engineer.**
 
 Cloud · Containers · Networking · Remote access · Screen recording
 
 ![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04_LTS-E95420?logo=ubuntu&logoColor=white)
+![RHEL 10.2](https://img.shields.io/badge/RHEL-10.2-EE0000?logo=redhat&logoColor=white)
 ![Rocky Linux 10](https://img.shields.io/badge/Rocky_Linux-10-10B981?logo=rockylinux&logoColor=white)
+![NixOS 26.05](https://img.shields.io/badge/NixOS-26.05-5277C3?logo=nixos&logoColor=white)
 ![x86_64](https://img.shields.io/badge/arch-x86__64-555)
 ![Bash](https://img.shields.io/badge/made_with-Bash-4EAA25?logo=gnubash&logoColor=white)
 
@@ -31,6 +33,7 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 - [Supported systems](#-supported-systems)
 - [Quick start](#-quick-start)
+- [How NixOS is different](#%EF%B8%8F-how-nixos-is-different)
 - [What you get](#-what-you-get)
 - [Hardware check](#-hardware-check)
 - [After installing](#-after-installing)
@@ -44,13 +47,16 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 ## 💻 Supported systems
 
-| | Operating system | Edition |
-|:-:|---|---|
-| ✅ | **Ubuntu 26.04 LTS** | Desktop |
-| ✅ | **Rocky Linux 10.x** | Workstation, or Server with GUI |
+| | Operating system | Edition | How it's installed |
+|:-:|---|---|---|
+| ✅ | **Ubuntu 26.04 LTS** | Desktop | apt, vendor repos and Flathub |
+| ✅ | **Red Hat Enterprise Linux 10.2** | Workstation, or Server with GUI (registered) | dnf, EPEL, vendor repos and Flathub |
+| ✅ | **Rocky Linux 10.x** | Workstation, or Server with GUI | dnf, EPEL, vendor repos and Flathub |
+| ✅ | **NixOS 26.05** (or newer) | Any desktop (GNOME, KDE Plasma, …) | A NixOS module + `nixos-rebuild switch` |
 
 > [!NOTE]
 > Other distros, older versions and non-x86_64 machines are stopped by the hardware check before anything is installed.
+> RHEL must be **registered** with Red Hat (`sudo rhc connect` or `sudo subscription-manager register`) so it can download packages.
 
 ---
 
@@ -65,7 +71,10 @@ Cloud · Containers · Networking · Remote access · Screen recording
 sudo apt install -y git      # Ubuntu
 ```
 ```bash
-sudo dnf install -y git      # Rocky Linux
+sudo dnf install -y git      # RHEL or Rocky Linux
+```
+```bash
+nix-shell -p git             # NixOS (git for this shell only)
 ```
 
 **2. Download this repo**
@@ -94,16 +103,34 @@ That's it. The script:
 
 ---
 
+## ❄️ How NixOS is different
+
+NixOS doesn't install software with commands. You **declare** what you want in `/etc/nixos/configuration.nix`, and `nixos-rebuild` builds the system to match. So on NixOS, `install.sh`:
+
+1. copies [`nixos/linux-engineer.nix`](nixos/linux-engineer.nix) (a NixOS module) to `/etc/nixos/`
+2. writes `/etc/nixos/linux-engineer-settings.nix` with your user name and the components you chose
+3. backs up `configuration.nix`, then adds `./linux-engineer.nix` to its `imports`
+4. runs `sudo nixos-rebuild switch` (if that fails, your old `configuration.nix` is put back)
+5. restores the OBS settings into `~/.config/obs-studio`
+
+To change what's installed later, edit `/etc/nixos/linux-engineer-settings.nix` and run `sudo nixos-rebuild switch`, or rerun `./install.sh` with `--only` / `--skip`.
+
+> [!NOTE]
+> Using flakes? Make sure your flake imports `configuration.nix` (or `linux-engineer.nix`), and `git add` the new files if `/etc/nixos` is a git repo.
+
+---
+
 ## 🧰 What you get
 
 | | Category | Tools |
 |:-:|---|---|
 | ☁️ | **Cloud** | AWS CLI v2 · Google Cloud CLI (`gcloud`) |
 | 🏗️ | **Infrastructure as code** | Terraform · Ansible |
-| 🐳 | **Containers & Kubernetes** | Docker (Podman on Rocky) · kubectl · Helm |
+| 🐳 | **Containers & Kubernetes** | Docker (Podman on RHEL/Rocky) · kubectl · Helm |
+| 📦 | **Virtual machines** | VirtualBox (always the newest release) |
 | 🧑‍💻 | **Development** | Visual Studio Code · Claude Code · Git · GitHub CLI |
 | 🌐 | **Networking** | nmap · Wireshark · tcpdump · mtr · traceroute · iperf3 · dig · whois · netcat · ethtool |
-| 🔒 | **VPN & security** | Surfshark · WireGuard · OpenVPN · firewall with GUI (Gufw / firewall-config) |
+| 🔒 | **VPN & security** | Surfshark · WireGuard · OpenVPN · firewall (Gufw / firewall-config / NixOS firewall) |
 | 🖥️ | **Remote access** | SSH · sshfs · mosh · Remmina (RDP/VNC) |
 | 📊 | **Monitoring** | btop · htop |
 | 💬 | **Chat & office** | Mattermost · ONLYOFFICE |
@@ -111,41 +138,54 @@ That's it. The script:
 | ⌨️ | **Command line** | build tools · jq · tmux · vim · neovim · ripgrep · fd · bat · tree · rsync · pipx · ShellCheck |
 
 <details>
-<summary><b>📦 Where each tool comes from (Ubuntu vs Rocky)</b></summary>
+<summary><b>📦 Where each tool comes from on each system</b></summary>
 
 <br>
 
-| Tool | Ubuntu 26.04 | Rocky Linux 10 |
-|---|---|---|
-| Visual Studio Code | Microsoft repo | Microsoft repo |
-| Claude Code | Official installer | Official installer |
-| AWS CLI v2 | Official installer | Official installer |
-| Google Cloud CLI | Google repo | Google's official archive in `/opt` |
-| Terraform | HashiCorp repo | HashiCorp repo |
-| Ansible | Ubuntu | `ansible-core` |
-| Containers | Docker CE + Compose (Docker repo) | Podman + `docker` command + podman-compose |
-| kubectl | Kubernetes repo (latest stable) | Kubernetes repo (latest stable) |
-| Helm | Official installer | Official installer |
-| GitHub CLI | GitHub repo | GitHub repo |
-| Surfshark | Surfshark's official repo | Surfshark's official Snap |
-| Firewall | ufw + **Gufw**, turned on | firewalld + **firewall-config**, turned on |
-| Remmina | Ubuntu | Flathub |
-| Mattermost · ONLYOFFICE · Kooha | Flathub | Flathub |
-| VLC | Ubuntu | Flathub |
-| OBS Studio | OBS PPA + Intel drivers | Flathub + Intel VA-API extension |
-| Everything else | Ubuntu | Rocky / EPEL |
+| Tool | Ubuntu 26.04 | RHEL 10.2 / Rocky 10 | NixOS 26.05 |
+|---|---|---|---|
+| Visual Studio Code | Microsoft repo | Microsoft repo | nixpkgs `vscode` |
+| Claude Code | Official installer | Official installer | nixpkgs `claude-code` |
+| AWS CLI v2 | Official installer | Official installer | nixpkgs `awscli2` |
+| Google Cloud CLI | Google repo | Google's official archive in `/opt` | nixpkgs `google-cloud-sdk` |
+| Terraform | HashiCorp repo | HashiCorp repo | nixpkgs `terraform` |
+| Ansible | Ubuntu | `ansible-core` | nixpkgs `ansible` |
+| Containers | Docker CE + Compose (Docker repo) | Podman + `docker` command + podman-compose | Docker (`virtualisation.docker`) + Compose |
+| VirtualBox | Oracle repo, newest release line (`virtualbox-7.2` today) | Oracle EL10 repo, newest release line (`VirtualBox-7.2` today) | `virtualisation.virtualbox.host` ([NixOS wiki](https://wiki.nixos.org/wiki/VirtualBox)) |
+| kubectl | Kubernetes repo (latest stable) | Kubernetes repo (latest stable) | nixpkgs `kubectl` |
+| Helm | Official installer | Official installer | nixpkgs `kubernetes-helm` |
+| GitHub CLI | GitHub repo | GitHub repo | nixpkgs `gh` |
+| Surfshark | Surfshark's official repo | Surfshark's official Snap | Surfshark's WireGuard/OpenVPN configs in NetworkManager |
+| Firewall | ufw + **Gufw**, turned on | firewalld + **firewall-config**, turned on | NixOS firewall (`networking.firewall`), turned on |
+| Wireshark · mtr · mosh | Ubuntu | RHEL/Rocky / EPEL | `programs.wireshark` · `programs.mtr` · `programs.mosh` |
+| Remmina | Ubuntu | Flathub | nixpkgs `remmina` |
+| Mattermost · ONLYOFFICE · Kooha | Flathub | Flathub | nixpkgs |
+| VLC | Ubuntu | Flathub | nixpkgs `vlc` |
+| OBS Studio | OBS PPA + Intel drivers | Flathub + Intel VA-API extension | `programs.obs-studio` + `intel-media-driver` + `vpl-gpu-rt` |
+| Everything else | Ubuntu | RHEL/Rocky / EPEL | nixpkgs |
 
 </details>
 
 <details>
-<summary><b>🤔 Why Rocky Linux gets a few different tools</b></summary>
+<summary><b>🤔 Why RHEL, Rocky and NixOS get a few different tools</b></summary>
 
 <br>
 
-- **Firewall:** Gufw needs ufw, which conflicts with firewalld, the firewall Rocky ships and enables. Rocky gets firewalld's own GUI, **firewall-config**.
-- **Docker:** Docker CE's install steps remove Rocky's built-in Podman. Podman runs the same images, and `podman-docker` gives you the `docker` command.
-- **Google Cloud CLI:** Google's RPM signing key fails Rocky 10's stricter key checks, so the script installs Google's official archive into `/opt/google-cloud-sdk` instead of turning off signature checks. Update it with `sudo gcloud components update`.
+**RHEL 10.2 and Rocky Linux 10**
+
+- **Extra repos:** EPEL needs Red Hat's *CodeReady Builder* repo (called *CRB* on Rocky). On RHEL the script turns it on with `subscription-manager` and installs EPEL from Fedora; on Rocky it uses `epel-release` and `crb enable`.
+- **Firewall:** Gufw needs ufw, which conflicts with firewalld, the firewall RHEL and Rocky ship and enable. They get firewalld's own GUI, **firewall-config**.
+- **Docker:** Docker CE's install steps remove the built-in Podman. Podman runs the same images, and `podman-docker` gives you the `docker` command.
+- **Google Cloud CLI:** Google's RPM signing key fails EL10's stricter key checks, so the script installs Google's official archive into `/opt/google-cloud-sdk` instead of turning off signature checks. Update it with `sudo gcloud components update`.
 - **Surfshark:** there's no Surfshark RPM package. Surfshark publishes its app as a Snap, so the script installs `snapd` from EPEL.
+
+**NixOS 26.05**
+
+- **Everything comes from nixpkgs**, so tools that use their own installers elsewhere (AWS CLI, Helm, Claude Code) use the NixOS packages instead. Those installers' downloads don't run on NixOS anyway.
+- **Unfree packages:** only VS Code, Terraform and Claude Code are allowed, through `allowUnfreePredicate`.
+- **Surfshark:** there's no NixOS package. Download your WireGuard or OpenVPN configs from Surfshark's website and import them in **Settings → Network → VPN**.
+- **Firewall:** NixOS has its own firewall (on by default). There's no GUI; open ports with `networking.firewall.allowedTCPPorts` in your config.
+- **OBS:** nixpkgs builds OBS with QuickSync and FDK AAC, so it uses exactly the same settings as Ubuntu.
 
 </details>
 
@@ -160,7 +200,8 @@ Before installing anything, the script checks the machine:
 
 | Check | ❌ Stops if | ⚠️ Warns if |
 |---|---|---|
-| Operating system | not Ubuntu 26.04 / Rocky 10 | |
+| Operating system | not Ubuntu 26.04, RHEL 10, Rocky 10 or NixOS 26.05+ | RHEL older than 10.2 |
+| Red Hat subscription | RHEL not registered | |
 | Architecture | not x86_64 | |
 | User | root, or no sudo | |
 | CPU | under 4 threads | under 8 threads, or virtualization off |
@@ -201,7 +242,7 @@ Hardware and OS check
 
 ## ✅ After installing
 
-**1. Log out and back in.** This turns on your new `docker` and `wireshark` group access.
+**1. Log out and back in.** This turns on your new `docker`, `wireshark` and `vboxusers` group access.
 
 **2. Sign in to your tools:**
 
@@ -211,7 +252,7 @@ Hardware and OS check
 | Google Cloud | `gcloud init` |
 | GitHub | `gh auth login` |
 | Claude Code | `claude` |
-| Surfshark | open the app and log in |
+| Surfshark | open the app and log in (NixOS: import Surfshark's VPN configs) |
 
 **3. Finish OBS setup:**
 - connect YouTube under **Settings → Stream**
@@ -219,9 +260,25 @@ Hardware and OS check
 
 ---
 
+<details>
+<summary><b>📦 VirtualBox: staying on the latest version, and common fixes</b></summary>
+
+<br>
+
+- **Staying current:** on Ubuntu, RHEL and Rocky, the script asks Oracle for the newest release (`LATEST.TXT`) and installs that release line from Oracle's repo. Normal system updates keep it patched. When Oracle starts a new line (for example 7.3), rerun `./install.sh --only virtualbox`. On NixOS, VirtualBox updates with your NixOS channel.
+- **Extension Pack:** not installed by default (it's under Oracle's PUEL license). On NixOS, set `virtualboxExtensionPack = true;` in `/etc/nixos/linux-engineer-settings.nix`. The [NixOS wiki](https://wiki.nixos.org/wiki/VirtualBox) warns this causes frequent recompilation.
+- **Secure Boot:** VirtualBox's kernel modules must be signed before they'll load. If VMs won't start and Secure Boot is on, sign the modules or turn Secure Boot off.
+- **After a kernel update** (Ubuntu, RHEL, Rocky): if VMs stop starting, rebuild the modules with `sudo /sbin/vboxconfig`.
+- **`VERR_VMX_IN_VMX_ROOT_MODE`:** newer kernels let KVM claim the CPU's virtualization at boot. Add the kernel parameter `kvm.enable_virt_at_load=0`, or unload KVM (`sudo modprobe -r kvm_intel`) while using VirtualBox.
+- **`NS_ERROR_FAILURE` on start:** turn on virtualization (VT-x/AMD-V) in your UEFI/BIOS. The hardware check warns about this.
+
+</details>
+
+---
+
 ## 🎯 Task path: beginner to expert
 
-New to some of these tools? **[TASKS.md](TASKS.md)** has 41 hands-on tasks that use them, from your first terminal commands to running production systems. Each task has a checkbox and a clear **✔ Done when** line.
+New to some of these tools? **[TASKS.md](TASKS.md)** has 44 hands-on tasks that use them, from your first terminal commands to running production systems. Each task has a checkbox and a clear **✔ Done when** line.
 
 | Level | Example tasks |
 |---|---|
@@ -249,7 +306,7 @@ New to some of these tools? **[TASKS.md](TASKS.md)** has 41 hands-on tasks that 
 
 <br>
 
-`base` · `flatpak` · `network` · `firewall` · `vscode` · `awscli` · `gcloud` · `terraform` · `ansible` · `docker` · `kubectl` · `helm` · `gh` · `claude-code` · `kooha` · `mattermost` · `onlyoffice` · `vlc` · `surfshark` · `obs`
+`base` · `flatpak` · `network` · `firewall` · `vscode` · `awscli` · `gcloud` · `terraform` · `ansible` · `docker` · `virtualbox` · `kubectl` · `helm` · `gh` · `claude-code` · `kooha` · `mattermost` · `onlyoffice` · `vlc` · `surfshark` · `obs`
 
 </details>
 
@@ -301,8 +358,11 @@ Linux-Engineer/
 │   ├── common.sh         logging and package helpers
 │   ├── preflight.sh      hardware and OS check
 │   ├── ubuntu.sh         Ubuntu 26.04 installers
-│   ├── rocky.sh          Rocky Linux 10 installers
-│   └── apps.sh           installers shared by both
+│   ├── rhel.sh           RHEL 10.2 and Rocky Linux 10 installers
+│   ├── nixos.sh          NixOS 26.05: installs the module and rebuilds
+│   └── apps.sh           installers shared by Ubuntu, RHEL and Rocky
+├── nixos/
+│   └── linux-engineer.nix    the NixOS module
 └── obs/
     ├── obs-config-backup-…-nosecrets.tar.gz
     └── restore-config.sh
