@@ -63,7 +63,12 @@ Cloud · Containers · Networking · Remote access · Screen recording
 ## 🚀 Quick start
 
 > [!TIP]
-> Plug in your webcam first. Run everything as your **normal user**, not root.
+> Plug in your webcam first. Run everything as your **normal user**, not root. 
+
+**Preliminary Tasks on Linux - Install the Github CLI**
+```bash
+sudo apt install gh && gh auth login     # Ubuntu (Make sure that you verify your account and then you will be able to clone the git repo)
+```
 
 **1. Install git**
 
