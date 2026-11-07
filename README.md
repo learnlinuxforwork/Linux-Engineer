@@ -67,7 +67,7 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 **Preliminary Tasks on Linux - Install the Github CLI**
 ```bash
-sudo apt install gh && gh auth login     # Ubuntu (Make sure that you verify your account to launch)
+sudo apt install gh && gh auth login     # Ubuntu (Complete This First)
 ```
 
 **1. Install git**
