@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linux-Engineer — Learn Linux for Work</title>
-<meta name="description" content="One script that turns a fresh Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 or NixOS 26.05 install into a ready-to-work desktop for a DevOps or Linux systems engineer. Request access to the private repository.">
+<meta name="description" content="One script that turns a fresh Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 or NixOS 26.05 install into a ready-to-work desktop for a DevOps or Linux systems engineer. Free to download and run under the GNU AGPL.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://engineer.learnlinuxforwork.com/">
 <meta property="og:title" content="Linux-Engineer — Learn Linux for Work">
@@ -47,6 +47,10 @@
   blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
                background: var(--quote-bg); border-radius: 0 8px 8px 0; font-weight: 600; }
   blockquote p { margin: 0; }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+        overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  h3 { font-size: 1rem; margin: 14px 0 6px; }
   .muted { color: var(--text-2); font-size: 13px; }
   footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
   @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
@@ -54,18 +58,60 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">Learn Linux for Work · 🔒 Private repository</p>
+  <p class="eyebrow">Learn Linux for Work · Free and open source</p>
   <h1>Linux-Engineer</h1>
   <p class="lead">One script that turns a fresh Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 or NixOS 26.05 install into a ready-to-work desktop for a DevOps or Linux systems engineer.</p>
 
-  <section class="card">
-    <h2>🔒 Request access</h2>
-    <p>The <code>learnlinuxforwork/Linux-Engineer</code> repository is private, so GitHub shows a 404 page unless you've been added to it.
-       To get access, email <strong>Shea's Tech</strong> with your GitHub username.</p>
+  <section class="card" id="download">
+    <h2>⬇️ Download</h2>
+    <p>Linux-Engineer is free and open source. Download it with git or as a ZIP file, or fork it to make your own copy on GitHub.</p>
     <div class="actions">
-      <a class="btn btn--primary" href="mailto:school@sheastech.io?subject=Access%20request%3A%20Linux-Engineer&amp;body=GitHub%20username%3A%20">Email school@sheastech.io</a>
-      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-Engineer">Open the repository (after access)</a>
+      <a class="btn btn--primary" href="https://github.com/learnlinuxforwork/Linux-Engineer/archive/refs/heads/main.zip">Download ZIP</a>
+      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-Engineer/fork">Fork on GitHub</a>
+      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-Engineer">View on GitHub</a>
+      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-Engineer#readme">Full instructions (README)</a>
     </div>
+  </section>
+
+  <section class="card" id="quick-start">
+    <h2>🚀 Quick start</h2>
+    <p>Run these as your normal user (not root) on a fresh, updated install. Plug in your webcam first.</p>
+    <h3>Ubuntu 26.04</h3>
+<pre><code>sudo apt install -y git
+git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer
+cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
+    <h3>RHEL 10.2 or Rocky Linux 10</h3>
+<pre><code>sudo dnf install -y git
+git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer
+cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
+    <h3>NixOS 26.05</h3>
+<pre><code>nix-shell -p git --run "git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer"
+cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
+    <p>Want to check your machine first? Run <code>./install.sh --check-only</code>. It installs nothing.
+       If one tool fails, retry just that one with <code>./install.sh --only &lt;name&gt;</code>.</p>
+    <p class="muted">RHEL must be registered with Red Hat first (<code>sudo rhc connect</code>). When the install finishes, log out and back in.</p>
+  </section>
+
+  <section class="card" id="tasks">
+    <h2>🎯 Follow the tasks</h2>
+    <p>44 hands-on tasks that use the tools you just installed, from your first terminal commands to running production systems. Each one has a checkbox and a clear <strong>Done when</strong> line.</p>
+    <ul>
+      <li>🟢 <strong>Beginner:</strong> hardware report, btop, file permissions, system logs, your first OBS recording</li>
+      <li>🟡 <strong>Intermediate:</strong> nmap, Wireshark, key-only SSH, Docker images, a static site on AWS or GCP</li>
+      <li>🟠 <strong>Advanced:</strong> Terraform VPC, Ansible, Kubernetes with Helm, GitHub Actions, WireGuard</li>
+      <li>🔴 <strong>Expert:</strong> high availability, Prometheus + Grafana, GitOps, incident drills, disaster recovery</li>
+    </ul>
+    <div class="actions">
+      <a class="btn btn--primary" href="https://github.com/learnlinuxforwork/Linux-Engineer/blob/main/TASKS.md">Open the task path</a>
+      <a class="btn" href="https://raw.githubusercontent.com/learnlinuxforwork/Linux-Engineer/main/TASKS.md" download="TASKS.md">Download TASKS.md</a>
+    </div>
+  </section>
+
+  <section class="card" id="help">
+    <h2>🙋 Need help?</h2>
+    <p>Check <a href="https://github.com/learnlinuxforwork/Linux-Engineer#-troubleshooting">Troubleshooting</a> in the README, or
+       <a href="https://github.com/learnlinuxforwork/Linux-Engineer/issues">open an issue</a> and attach your install log
+       (<code>~/linux-engineer-install-&lt;date&gt;.log</code>). You can also email <a href="mailto:school@sheastech.io">school@sheastech.io</a>.</p>
   </section>
 
   <section class="card">

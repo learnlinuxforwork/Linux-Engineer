@@ -17,13 +17,14 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 ---
 
-## 🔒 Access, license and terms
+## 📜 License and terms
 
-> [!IMPORTANT]
-> **This repository is private.** To request access, contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
+> [!NOTE]
+> **This repository is public.** Anyone can download and run it, with no GitHub account needed.
 >
 > - **License:** GNU AGPL v3.0 or later. See [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
 > - **Terms and conditions:** by using this project you agree to the [Learn Linux for Work terms](https://learnlinuxforwork.com/terms).
+> - **Questions:** contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io), or [open an issue](https://github.com/learnlinuxforwork/Linux-Engineer/issues).
 > - **Support:** [Support Learn Linux for Work](https://pay.sheastech.io/b/aEU039dindBv6UU14l). An open source project of Shea's Tech, LLC.
 > - **Links:** [Learn Linux for Work Linktree](https://linktr.ee/learnlinuxforwork) · [Shea's Tech Linktree](https://linktr.ee/sheastech)
 
@@ -32,7 +33,9 @@ Cloud · Containers · Networking · Remote access · Screen recording
 ## 📑 Contents
 
 - [Supported systems](#-supported-systems)
+- [Before you start](#-before-you-start)
 - [Quick start](#-quick-start)
+- [Step-by-step guide](#-step-by-step-guide)
 - [How NixOS is different](#%EF%B8%8F-how-nixos-is-different)
 - [What you get](#-what-you-get)
 - [Hardware check](#-hardware-check)
@@ -40,6 +43,8 @@ Cloud · Containers · Networking · Remote access · Screen recording
 - [Task path: beginner to expert](#-task-path-beginner-to-expert)
 - [Options](#%EF%B8%8F-options)
 - [OBS recording setup](#-obs-recording-setup)
+- [Troubleshooting](#-troubleshooting)
+- [Updating and uninstalling](#-updating-and-uninstalling)
 - [Reference hardware](#-reference-hardware)
 - [Contributors](#-contributors)
 
@@ -60,39 +65,60 @@ Cloud · Containers · Networking · Remote access · Screen recording
 
 ---
 
+## 📋 Before you start
+
+Check these off before you run the installer:
+
+- [ ] A **fresh, fully updated** install of a supported system (see the table above)
+- [ ] A **normal user account with sudo**. Don't run the script as root
+- [ ] At least **8 GB RAM**, **4 CPU threads** and **30 GB free disk** (16 GB RAM and 60 GB disk recommended)
+- [ ] A **wired or stable Wi-Fi connection**. The install downloads several GB
+- [ ] **Virtualization (VT-x / AMD-V) turned on** in your UEFI/BIOS if you want VirtualBox VMs
+- [ ] **Your webcam and mic plugged in** if you want OBS set up for them
+- [ ] **30 to 60 minutes**, depending on your internet speed
+
+Update the system first, then reboot:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y && sudo reboot      # Ubuntu
+```
+```bash
+sudo dnf upgrade -y && sudo reboot                              # RHEL or Rocky Linux
+```
+```bash
+sudo nixos-rebuild switch --upgrade && sudo reboot              # NixOS
+```
+
+---
+
 ## 🚀 Quick start
 
 > [!TIP]
-> Plug in your webcam first. Run everything as your **normal user**, not root. 
+> Plug in your webcam first. Run everything as your **normal user**, not root.
 
-**Preliminary Tasks on Linux - Install the Github CLI**
-```bash
-sudo apt install gh && gh auth login     # Ubuntu (Complete This First)
-```
+Open a terminal and paste the lines for your system.
 
-**1. Install git**
+**Ubuntu 26.04**
 
 ```bash
-sudo apt install -y git      # Ubuntu
-```
-```bash
-sudo dnf install -y git      # RHEL or Rocky Linux
-```
-```bash
-nix-shell -p git             # NixOS (git for this shell only)
-```
-
-**2. Download this repo**
-
-```bash
+sudo apt install -y git
 git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer
-cd ~/Linux-Engineer
+cd ~/Linux-Engineer && ./install.sh
 ```
 
-**3. Run the installer**
+**RHEL 10.2 or Rocky Linux 10**
 
 ```bash
-./install.sh
+sudo dnf install -y git
+git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer
+cd ~/Linux-Engineer && ./install.sh
+```
+
+**NixOS 26.05**
+
+```bash
+nix-shell -p git --run "git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer"
+cd ~/Linux-Engineer && ./install.sh
 ```
 
 That's it. The script:
@@ -106,6 +132,68 @@ That's it. The script:
 > If one tool fails, the rest still install. Retry just that one:
 > `./install.sh --only <name>`
 
+---
+
+## 🧭 Step-by-step guide
+
+New to Linux or the terminal? Follow these steps in order.
+
+**1. Open a terminal.** Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>, or open **Activities** and search for *Terminal*.
+
+**2. Install git** (the tool that downloads this project):
+
+```bash
+sudo apt install -y git      # Ubuntu
+```
+```bash
+sudo dnf install -y git      # RHEL or Rocky Linux
+```
+
+On NixOS, skip this step and use `nix-shell -p git` in the next one.
+
+**3. Download the project** into your home folder:
+
+```bash
+git clone https://github.com/learnlinuxforwork/Linux-Engineer.git ~/Linux-Engineer
+cd ~/Linux-Engineer
+```
+
+No git? Download the ZIP instead: **[Linux-Engineer-main.zip](https://github.com/learnlinuxforwork/Linux-Engineer/archive/refs/heads/main.zip)**, then:
+
+```bash
+cd ~/Downloads && unzip Linux-Engineer-main.zip && cd Linux-Engineer-main
+```
+
+**4. Check your machine first** (installs nothing):
+
+```bash
+./install.sh --check-only
+```
+
+Fix anything marked `[FAIL]`. Items marked `[WARN]` are fine to continue with.
+
+**5. See what will be installed** (optional):
+
+```bash
+./install.sh --list
+```
+
+To leave something out, use `--skip`, for example `./install.sh --skip surfshark,obs`. See [Options](#%EF%B8%8F-options).
+
+**6. Run the installer:**
+
+```bash
+./install.sh
+```
+
+Type your password when asked (nothing shows on screen while you type; that's normal). Leave the terminal open until the summary prints.
+
+**7. Read the summary.** Anything that failed is listed at the end. Retry it with `./install.sh --only <name>`, and check the log in your home folder (`~/linux-engineer-install-<date>.log`).
+
+**8. Log out and back in**, then follow [After installing](#-after-installing).
+
+> [!NOTE]
+> `Permission denied` when running `./install.sh`? Run `chmod +x install.sh` once, or start it with `bash install.sh`.
 ---
 
 ## ❄️ How NixOS is different
@@ -334,6 +422,37 @@ OBS is configured for YouTube exactly as tuned and tested on the reference machi
 > The OBS config in `obs/` contains **no** logins, stream keys or passwords.
 
 Full details and the problems these settings fix are in the [OBS repo](https://github.com/learnlinuxforwork/OBS).
+
+---
+
+## 🛠️ Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Permission denied` running `./install.sh` | `chmod +x install.sh`, or run `bash install.sh` |
+| The hardware check stops the install | Read the `[FAIL]` line. Most are fixed by using a supported OS, adding RAM or disk, or running as a normal user with sudo |
+| `This system is not registered` (RHEL) | `sudo rhc connect` or `sudo subscription-manager register`, then rerun |
+| One tool failed, the rest worked | `./install.sh --only <name>` (names from `./install.sh --list`) |
+| Another package manager is running (`Could not get lock`) | Wait for system updates to finish, then rerun |
+| `docker: permission denied` | Log out and back in so your new group access takes effect |
+| VirtualBox VMs won't start | See the VirtualBox notes under [After installing](#-after-installing) |
+| No webcam picture in OBS | Plug the webcam in, then rerun `./install.sh --only obs` |
+
+Still stuck? [Open an issue](https://github.com/learnlinuxforwork/Linux-Engineer/issues) and attach the log file from your home folder (`~/linux-engineer-install-<date>.log`). Check it for anything private before you post it.
+
+---
+
+## 🔄 Updating and uninstalling
+
+**Get the newest version of this project and rerun it** (the installer uses your normal package managers, so it's safe to run again):
+
+```bash
+cd ~/Linux-Engineer && git pull && ./install.sh
+```
+
+**Keep your tools up to date** with your normal system updates: `sudo apt update && sudo apt upgrade` (Ubuntu), `sudo dnf upgrade` (RHEL/Rocky), or `sudo nixos-rebuild switch --upgrade` (NixOS).
+
+**Uninstalling:** the tools are ordinary system packages, so remove any of them with your package manager (`sudo apt remove …`, `sudo dnf remove …`, `flatpak uninstall …`). On NixOS, remove `./linux-engineer.nix` from the `imports` in `/etc/nixos/configuration.nix` and run `sudo nixos-rebuild switch`.
 
 ---
 
