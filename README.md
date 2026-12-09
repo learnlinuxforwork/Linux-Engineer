@@ -22,7 +22,7 @@ Cloud · Containers · Networking · Remote access · Screen recording
 > [!NOTE]
 > **This repository is public.** Anyone can download and run it, with no GitHub account needed.
 >
-> - **License:** GNU AGPL v3.0 or later. See [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
+> - **License:** [GNU AGPL v3.0 or later](LICENSE). See also [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
 > - **Terms and conditions:** by using this project you agree to the [Learn Linux for Work terms](https://learnlinuxforwork.com/terms).
 > - **Questions:** contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io), or [open an issue](https://github.com/learnlinuxforwork/Linux-Engineer/issues).
 > - **Support:** [Support Learn Linux for Work](https://pay.sheastech.io/b/aEU039dindBv6UU14l). An open source project of Shea's Tech, LLC.
