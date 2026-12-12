@@ -441,7 +441,7 @@ Clevo laptops (also sold as TUXEDO, System76, Schenker/XMG, PCSpecialist, Eluktr
 It:
 
 1. Detects a Clevo laptop by its firmware interface (WMI GUID `ABBC0F6D-…`) and checks for a keyboard backlight device.
-2. If the backlight is missing, installs TUXEDO's open-source [tuxedo-drivers](https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers) (only the keyboard modules) with **DKMS**, so the driver rebuilds itself after kernel updates.
+2. If the backlight is missing, installs TUXEDO's open-source [tuxedo-drivers](https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers) (only the keyboard modules) with **DKMS**. It builds the driver for every kernel you can boot, including the older fallback kernel in the boot menu, and DKMS rebuilds it automatically for each new kernel.
 3. Handles **Secure Boot**: DKMS signs the driver with your distro's MOK key. If that key isn't enrolled yet, the script asks you for a one-time password. After a reboot, pick **Enroll MOK** on the blue screen, enter that password, and run the script again.
 4. Turns the backlight on, and on RGB keyboards lets you change colours without sudo. The same script handles colours too, and it installs a copy of itself as the **`kbd-color`** command so you can switch colours from any folder.
 
@@ -491,7 +491,7 @@ Brightness is separate from colour: use your keyboard's **Fn** backlight keys or
 
 | Option | What it does |
 |---|---|
-| `--check` | Report only: Clevo or not, driver loaded, current colour |
+| `--check` | Report only: Clevo or not, driver loaded, current colour, and any installed kernel the driver isn't built for |
 | `--color purple` | Fix if needed, then set the colour |
 | `--shortcut [KEY]` | Add the next-colour shortcut (GNOME) |
 | `--brightness N` | Set brightness 0–255 |

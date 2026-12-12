@@ -119,7 +119,7 @@ cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
     <p>Clevo laptops (also sold as TUXEDO, System76, Schenker/XMG, PCSpecialist, Eluktronics and others) light the keyboard through Clevo's firmware. Linux has no built-in driver for it, so after a fresh install <strong>the keyboard stays dark</strong>.</p>
     <p><code>install.sh</code> fixes this for you automatically. Other laptops skip this step. To run just the fix:</p>
 <pre><code>cd ~/Linux-Engineer &amp;&amp; ./hardware/clevo-keyboard-backlight.sh</code></pre>
-    <p>It installs the open-source keyboard driver with DKMS, so it keeps working after kernel updates. It also works with Secure Boot, and turns the backlight on.</p>
+    <p>It installs the open-source keyboard driver with DKMS for every kernel you can boot, so it keeps working after kernel updates and when you pick an older kernel from the boot menu. It also works with Secure Boot, and turns the backlight on.</p>
     <h3>🎨 Choose your keyboard colour</h3>
     <p>On RGB keyboards, the script also adds a <code>kbd-color</code> command. Change colours any time, no sudo needed. Your colour comes back every time you log in.</p>
     <div class="table-wrap">

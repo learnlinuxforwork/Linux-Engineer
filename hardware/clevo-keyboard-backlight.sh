@@ -198,6 +198,13 @@ report() {
                 info "Colour switching (kbd-color) not set up yet; running the script without --check sets it up"
             fi
         fi
+        local missing
+        missing="$(missing_kernels | xargs)"
+        if [ -n "$missing" ]; then
+            warn "Driver not built for kernel(s) $missing - the keyboard stays dark if you boot one from the menu; running the script without --check builds it"
+        elif dkms_registered; then
+            ok "Driver built for every bootable kernel: $(installed_kernels | xargs)"
+        fi
         return 0
     fi
     warn "No keyboard backlight device - the Clevo keyboard driver is missing"
@@ -279,14 +286,56 @@ install_deps() {
     esac
 }
 
-dkms_installed() {
-    have dkms && dkms status -m "$DKMS_NAME" -v "$TUXEDO_VERSION" -k "$(uname -r)" 2>/dev/null | grep -q installed
+# Kernels you can boot (a /boot/vmlinuz for each), newest first. Includes the
+# older fallback kernel in the boot menu, not just the one running now.
+installed_kernels() {
+    local k
+    for k in /lib/modules/*; do
+        k="${k##*/}"
+        [ -e "/boot/vmlinuz-$k" ] && echo "$k"
+    done | sort -rV
+}
+
+dkms_registered() {
+    have dkms && [ -n "$(dkms status -m "$DKMS_NAME" -v "$TUXEDO_VERSION" 2>/dev/null)" ]
+}
+
+kernel_has_driver() {
+    dkms status -m "$DKMS_NAME" -v "$TUXEDO_VERSION" -k "$1" 2>/dev/null | grep -q installed
+}
+
+# Bootable kernels the driver isn't built for yet (empty if it isn't installed at all).
+missing_kernels() {
+    local k
+    dkms_registered || return 0
+    for k in $(installed_kernels); do kernel_has_driver "$k" || echo "$k"; done
+}
+
+# Build the driver for every bootable kernel, so the keyboard also lights up if
+# you pick an older kernel from the boot menu. New kernels are handled by DKMS.
+build_all_kernels() {
+    local k
+    for k in $(missing_kernels); do
+        if [ ! -d "/lib/modules/$k/build" ]; then
+            case "$OS_FAMILY" in
+                debian) pkg_install "linux-headers-$k" || true ;;
+                rhel)   pkg_install "kernel-devel-$k" || true ;;
+            esac
+        fi
+        if [ -d "/lib/modules/$k/build" ]; then
+            info "Building the keyboard driver for kernel $k"
+            sudo dkms install -m "$DKMS_NAME" -v "$TUXEDO_VERSION" -k "$k"
+            ok "Driver built for kernel $k"
+        else
+            warn "Kernel $k: its headers aren't available, so the keyboard stays dark if you boot it"
+        fi
+    done
 }
 
 install_driver() {
     install_deps
-    if dkms_installed; then
-        ok "$DKMS_NAME $TUXEDO_VERSION already built for $(uname -r)"
+    if dkms_registered; then
+        ok "$DKMS_NAME $TUXEDO_VERSION source is already registered with DKMS"
     else
         local tmp
         tmp="$(mktemp -d)"
@@ -315,11 +364,10 @@ EOF
         sudo udevadm control --reload
         rm -rf "$tmp"
 
-        info "Building the keyboard driver (takes a minute)"
         sudo dkms add -m "$DKMS_NAME" -v "$TUXEDO_VERSION"
-        sudo dkms install -m "$DKMS_NAME" -v "$TUXEDO_VERSION"
-        ok "Driver installed; it rebuilds itself on kernel updates"
     fi
+    build_all_kernels    # current kernel and any fallback kernels (about a minute each)
+    ok "Driver installed for every bootable kernel; DKMS rebuilds it on kernel updates"
 
     if secure_boot_on && ! enroll_signing_key; then
         return 0   # reboot needed before the module can load
@@ -420,6 +468,9 @@ if [ "$rc" = 1 ]; then
     confirm "Install the Clevo keyboard backlight driver (tuxedo-drivers $TUXEDO_VERSION via DKMS)?" || exit 1
     install_driver
     has_backlight || exit 0        # waiting for a Secure Boot reboot
+elif [ -n "$(missing_kernels)" ]; then
+    # Backlight works, but a fallback kernel in the boot menu has no driver.
+    confirm "Build the keyboard driver for the other installed kernels too?" && build_all_kernels
 fi
 
 setup_color_tools
