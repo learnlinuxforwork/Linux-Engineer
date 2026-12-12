@@ -558,7 +558,6 @@ Linux is the standard choice, and the hardware is picked to work with it.
 | [Juno Computers](https://junocomputers.com/) | 🇬🇧 UK / 🇺🇸 USA | Ubuntu |
 | [Entroware](https://www.entroware.com/) | 🇬🇧 UK | Ubuntu |
 | [NovaCustom](https://novacustom.com/) | 🇳🇱 Netherlands | Linux of your choice (also open-source Dasharo firmware) |
-| [MALIBAL](https://www.malibal.com/) | 🇺🇸 USA | Ubuntu, Kubuntu, Linux Mint and others |
 | [MNT Research](https://mntre.com/) | 🇩🇪 Germany | Debian (open-hardware MNT Reform laptops) |
 | [Pine64](https://pine64.org/) | 🇭🇰 Hong Kong | Manjaro (Pinebook Pro, ARM) |
 
@@ -592,6 +591,7 @@ Smaller shops that sell laptops with the Linux distro of your choice installed a
 - **HP:** no laptops with Linux pre-installed found in its 2026 store.
 - **Minifree:** now offers services only and no longer sells laptops.
 - **Vikings:** no laptop store found.
+- **MALIBAL:** its website wasn't working in December 2026.
 - **ZaReason:** closed.
 - **Ekimia** and **LinuxCertified:** their sites didn't confirm pre-installed Linux.
 
