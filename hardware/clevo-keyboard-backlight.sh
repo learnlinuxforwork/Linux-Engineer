@@ -6,16 +6,135 @@
 # kernel has no driver for it, so the keyboard stays dark and no backlight
 # control appears. This script installs TUXEDO's open-source tuxedo-drivers
 # (only the keyboard modules) with DKMS, so they rebuild on kernel updates and
-# are signed for Secure Boot. On RGB keyboards it also installs `kbd-color`,
-# which changes the colour without sudo and restores it at login.
+# are signed for Secure Boot. On RGB keyboards it also switches the colour
+# without sudo, and installs a copy of itself as the `kbd-color` command.
 #
+# Fix the backlight:
 #   ./hardware/clevo-keyboard-backlight.sh                  detect and fix
 #   ./hardware/clevo-keyboard-backlight.sh --check          only report
 #   ./hardware/clevo-keyboard-backlight.sh --color purple   fix if needed, set colour
 #   ./hardware/clevo-keyboard-backlight.sh --shortcut       Super+K cycles colours
 #   ./hardware/clevo-keyboard-backlight.sh --uninstall
+#
+# Change the colour (after the fix; kbd-color is this script, installed to ~/.local/bin):
+#   kbd-color                 pick from a menu
+#   kbd-color purple          by name (kbd-color list shows them)
+#   kbd-color '#B400FF'       by hex code
+#   kbd-color 180 0 255       by R G B numbers 0-255
+#   kbd-color next | prev     step through the colours
+#   kbd-color current         show the current colour
+#   kbd-color restore         reapply your last colour (runs at login)
 set -euo pipefail
 
+# ======================= colour switching (no sudo) =======================
+# Self-contained, because this file is also installed as ~/.local/bin/kbd-color.
+
+# Order used by next/prev and the menu.
+NAMES=(white red orange yellow green teal cyan blue violet purple magenta pink)
+declare -A COLORS=(
+    [white]="255 255 255"  [red]="255 0 0"       [orange]="255 80 0"
+    [yellow]="255 200 0"   [green]="0 255 0"     [teal]="0 255 120"
+    [cyan]="0 255 255"     [blue]="0 0 255"      [violet]="120 0 255"
+    [purple]="180 0 255"   [magenta]="255 0 255" [pink]="255 0 120"
+)
+COLOR_STATE="${XDG_CONFIG_HOME:-$HOME/.config}/kbd-color"
+
+color_die() { echo "kbd-color: $*" >&2; exit 1; }
+rgb_leds() { ls -d /sys/class/leds/rgb:kbd_backlight* 2>/dev/null || true; }
+
+# Print "R G B" for a name, #hex or numbers; fail if it isn't a colour.
+parse_color() {
+    local c="${*,,}"
+    if [ -n "${COLORS[$c]:-}" ]; then
+        echo "${COLORS[$c]}"
+    elif [[ "$c" =~ ^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$ ]]; then
+        echo "$((16#${BASH_REMATCH[1]})) $((16#${BASH_REMATCH[2]})) $((16#${BASH_REMATCH[3]}))"
+    elif [[ "$c" =~ ^([0-9]{1,3})[[:space:],]+([0-9]{1,3})[[:space:],]+([0-9]{1,3})$ ]]; then
+        local v
+        for v in "${BASH_REMATCH[@]:1}"; do [ "$v" -le 255 ] || return 1; done
+        echo "${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
+    else
+        return 1
+    fi
+}
+
+color_name() {
+    local n
+    for n in "${NAMES[@]}"; do [ "${COLORS[$n]}" = "$1" ] && { echo "$n"; return; }; done
+    echo "custom"
+}
+
+current_color() { cat "$(rgb_leds | head -1)/multi_intensity"; }
+
+list_colors() {
+    local n
+    for n in "${NAMES[@]}"; do printf '  %-8s %s\n' "$n" "${COLORS[$n]}"; done
+    echo "  ...or any '#RRGGBB' hex code or 'R G B' numbers (0-255)."
+}
+
+apply_color() {
+    local rgb="$1" led
+    [ -n "$(rgb_leds)" ] || color_die "no RGB keyboard backlight found - run clevo-keyboard-backlight.sh first"
+    for led in $(rgb_leds); do
+        [ -w "$led/multi_intensity" ] \
+            || color_die "no permission to change the colour - run clevo-keyboard-backlight.sh first"
+        echo "$rgb" > "$led/multi_intensity"
+    done
+    mkdir -p "$(dirname "$COLOR_STATE")"
+    echo "$rgb" > "$COLOR_STATE"
+    echo "Keyboard colour: $(color_name "$rgb") ($rgb)"
+}
+
+step_color() {
+    local cur i n=${#NAMES[@]}
+    cur="$(color_name "$(current_color)")"
+    for i in "${!NAMES[@]}"; do [ "${NAMES[$i]}" = "$cur" ] && break; done
+    [ "${NAMES[$i]}" = "$cur" ] || i=-1
+    apply_color "${COLORS[${NAMES[$(( (i + $1 + n) % n ))]}]}"
+}
+
+color_menu() {
+    local i choice rgb
+    echo "Current colour: $(color_name "$(current_color)") ($(current_color))"
+    for i in "${!NAMES[@]}"; do printf '  %2d) %-8s %s\n' $((i + 1)) "${NAMES[$i]}" "${COLORS[${NAMES[$i]}]}"; done
+    read -r -p "Pick a number, name, #hex or 'R G B' (Enter to keep): " choice
+    [ -n "$choice" ] || return 0
+    if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le ${#NAMES[@]} ]; then
+        apply_color "${COLORS[${NAMES[$((choice - 1))]}]}"
+    else
+        rgb="$(parse_color "$choice")" || color_die "unknown colour: $choice"
+        apply_color "$rgb"
+    fi
+}
+
+# kbd-color [menu|next|prev|list|current|restore|COLOUR]
+color_main() {
+    local rgb
+    case "${1:-}" in
+        ""|menu)   color_menu ;;
+        next)      step_color 1 ;;
+        prev)      step_color -1 ;;
+        list)      list_colors ;;
+        current)   echo "$(color_name "$(current_color)") ($(current_color))" ;;
+        restore)   if [ -r "$COLOR_STATE" ] && [ -n "$(rgb_leds)" ]; then
+                       apply_color "$(cat "$COLOR_STATE")" >/dev/null || true
+                   fi ;;
+        -h|--help) sed -n '/^# Change the colour/,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;
+        *)         rgb="$(parse_color "$@")" || { list_colors; color_die "unknown colour: $*"; }
+                   apply_color "$rgb" ;;
+    esac
+}
+
+# Run as 'kbd-color ...', or as 'clevo-keyboard-backlight.sh color ...' etc.
+if [ "$(basename "$0")" = kbd-color ]; then
+    color_main "$@"; exit
+fi
+case "${1:-}" in
+    color|colour) shift; color_main "$@"; exit ;;
+    next|prev|list|current|restore|menu) color_main "$@"; exit ;;
+esac
+
+# ======================= driver install and setup =======================
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO_DIR/lib/common.sh"
 
@@ -26,13 +145,13 @@ DKMS_SRC="/usr/src/$DKMS_NAME-$TUXEDO_VERSION"
 CLEVO_WMI_GUID="ABBC0F6D-8EA1-11D1-00A0-C90629100000"
 PERM_RULE="/etc/udev/rules.d/99-kbd-backlight-color.rules"
 BOOTDELAY_RULE="/etc/udev/rules.d/99-tuxedo-fix-systemd-led-bootdelay.rules"
-KBD_COLOR_SRC="$REPO_DIR/hardware/kbd-color"
+SELF="$REPO_DIR/hardware/$(basename "$0")"
 KBD_COLOR="$HOME/.local/bin/kbd-color"
 AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/kbd-color.desktop"
 DEFAULT_SHORTCUT="<Super>k"
 
 usage() {
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'
     cat <<'EOF'
 
 Options:
@@ -46,16 +165,15 @@ Options:
   --yes                Don't ask for confirmation
   -h, --help           Show this help
 
-After setup, change colours any time (no sudo):
-  kbd-color            menu        kbd-color purple     by name
-  kbd-color next|prev  cycle       kbd-color '#00FF80'  by hex
+Colour commands also work through this script, e.g.
+  ./hardware/clevo-keyboard-backlight.sh color purple
+  ./hardware/clevo-keyboard-backlight.sh next
 EOF
 }
 
 # ---------- detection ----------
 is_clevo() { [ -e "/sys/bus/wmi/devices/$CLEVO_WMI_GUID" ]; }
 kbd_leds() { ls -d /sys/class/leds/*kbd_backlight* 2>/dev/null || true; }
-rgb_leds() { ls -d /sys/class/leds/rgb:kbd_backlight* 2>/dev/null || true; }
 has_backlight() { [ -n "$(kbd_leds)" ]; }
 secure_boot_on() { have mokutil && mokutil --sb-state 2>/dev/null | grep -qi 'enabled'; }
 model() { cat /sys/class/dmi/id/product_name 2>/dev/null || echo unknown; }
@@ -109,7 +227,7 @@ EOF
     fi
 
     mkdir -p "$(dirname "$KBD_COLOR")" "$(dirname "$AUTOSTART")"
-    install -m755 "$KBD_COLOR_SRC" "$KBD_COLOR"
+    install -m755 "$SELF" "$KBD_COLOR"   # same script, run as kbd-color
     cat > "$AUTOSTART" <<EOF
 [Desktop Entry]
 Type=Application
@@ -262,7 +380,7 @@ while [ $# -gt 0 ]; do
         --color|--colour) COLOR="${2:?--color needs a colour}"; shift ;;
         --shortcut)   if [[ "${2:-}" == \<* ]]; then SHORTCUT="$2"; shift; else SHORTCUT="$DEFAULT_SHORTCUT"; fi ;;
         --brightness) BRIGHTNESS="${2:?--brightness needs a number}"; shift ;;
-        --colors|--colours) "$KBD_COLOR_SRC" list; exit 0 ;;
+        --colors|--colours) list_colors; exit 0 ;;
         --uninstall)  UNINSTALL=1 ;;
         --yes|-y)     ASSUME_YES=1 ;;
         -h|--help)    usage; exit 0 ;;
@@ -271,8 +389,8 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-if [ -n "$COLOR" ] && ! "$KBD_COLOR_SRC" --parse "$COLOR" >/dev/null; then
-    "$KBD_COLOR_SRC" list; die "Unknown colour: $COLOR"
+if [ -n "$COLOR" ] && ! parse_color "$COLOR" >/dev/null; then
+    list_colors; die "Unknown colour: $COLOR"
 fi
 if [ -n "$BRIGHTNESS" ] && ! [[ "$BRIGHTNESS" =~ ^[0-9]+$ && "$BRIGHTNESS" -le 255 ]]; then
     die "--brightness must be 0-255"
@@ -305,7 +423,7 @@ if [ "$rc" = 1 ]; then
 fi
 
 setup_color_tools
-[ -z "$COLOR" ] || "$KBD_COLOR" "$COLOR"
+[ -z "$COLOR" ] || apply_color "$(parse_color "$COLOR")"
 [ -z "$SHORTCUT" ] || add_shortcut "$SHORTCUT"
 if [ -n "$BRIGHTNESS" ]; then
     for led in $(kbd_leds); do sysfs_write "$led/brightness" "$BRIGHTNESS"; done

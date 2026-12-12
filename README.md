@@ -443,7 +443,7 @@ It:
 1. Detects a Clevo laptop by its firmware interface (WMI GUID `ABBC0F6D-…`) and checks for a keyboard backlight device.
 2. If the backlight is missing, installs TUXEDO's open-source [tuxedo-drivers](https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers) (only the keyboard modules) with **DKMS**, so the driver rebuilds itself after kernel updates.
 3. Handles **Secure Boot**: DKMS signs the driver with your distro's MOK key. If that key isn't enrolled yet, the script asks you for a one-time password. After a reboot, pick **Enroll MOK** on the blue screen, enter that password, and run the script again.
-4. Turns the backlight on, and on RGB keyboards installs **`kbd-color`** so you can change colours without sudo.
+4. Turns the backlight on, and on RGB keyboards lets you change colours without sudo. The same script handles colours too, and it installs a copy of itself as the **`kbd-color`** command so you can switch colours from any folder.
 
 ### 🎨 Choosing a colour
 
@@ -456,6 +456,8 @@ It:
 | `kbd-color next` / `kbd-color prev` | Steps through the colour list |
 | `kbd-color current` | Shows the current colour |
 | `kbd-color list` | Lists the colour names |
+
+`kbd-color` is the same script, so each command also works through it directly, e.g. `./hardware/clevo-keyboard-backlight.sh color purple` or `./hardware/clevo-keyboard-backlight.sh next`.
 
 Colour names: `white` · `red` · `orange` · `yellow` · `green` · `teal` · `cyan` · `blue` · `violet` · `purple` · `magenta` · `pink`
 
