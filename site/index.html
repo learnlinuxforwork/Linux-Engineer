@@ -52,6 +52,11 @@
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   h3 { font-size: 1rem; margin: 14px 0 6px; }
   .muted { color: var(--text-2); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
   footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
   @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
 </style>
@@ -107,6 +112,31 @@ cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
     </div>
   </section>
 
+  <section class="card" id="clevo-keyboard">
+    <h2>⌨️ Clevo laptop? Light up your keyboard</h2>
+    <p>Clevo laptops (also sold as TUXEDO, System76, Schenker/XMG, PCSpecialist, Eluktronics and others) light the keyboard through Clevo's firmware. Linux has no built-in driver for it, so after a fresh install <strong>the keyboard stays dark</strong>.</p>
+    <p><code>install.sh</code> fixes this for you automatically. Other laptops skip this step. To run just the fix:</p>
+<pre><code>cd ~/Linux-Engineer &amp;&amp; ./hardware/clevo-keyboard-backlight.sh</code></pre>
+    <p>It installs the open-source keyboard driver with DKMS, so it keeps working after kernel updates. It also works with Secure Boot, and turns the backlight on.</p>
+    <h3>🎨 Choose your keyboard colour</h3>
+    <p>On RGB keyboards, the script also adds a <code>kbd-color</code> command. Change colours any time, no sudo needed. Your colour comes back every time you log in.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>kbd-color</code></td><td>Pick from a numbered menu</td></tr>
+      <tr><td><code>kbd-color purple</code></td><td>Set a colour by name</td></tr>
+      <tr><td><code>kbd-color '#B400FF'</code></td><td>Any colour by hex code</td></tr>
+      <tr><td><code>kbd-color 180 0 255</code></td><td>Any colour by red, green, blue (0–255)</td></tr>
+      <tr><td><code>kbd-color next</code> / <code>prev</code></td><td>Step through the colours</td></tr>
+      <tr><td><code>kbd-color current</code></td><td>Show the current colour</td></tr>
+    </table>
+    </div>
+    <p>Colour names: white, red, orange, yellow, green, teal, cyan, blue, violet, purple, magenta, pink.</p>
+    <p>Want a key for it? This makes <strong>Super+K</strong> switch to the next colour:</p>
+<pre><code>./hardware/clevo-keyboard-backlight.sh --shortcut</code></pre>
+    <p class="muted">Brightness uses your keyboard's Fn backlight keys. Full details are in the <a href="https://github.com/learnlinuxforwork/Linux-Engineer#%EF%B8%8F-clevo-keyboard-backlight-and-colours">README</a>.</p>
+  </section>
+
   <section class="card" id="help">
     <h2>🙋 Need help?</h2>
     <p>Check <a href="https://github.com/learnlinuxforwork/Linux-Engineer#-troubleshooting">Troubleshooting</a> in the README, or
@@ -124,6 +154,7 @@ cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
       <li>🌐 Networking: nmap, Wireshark, tcpdump, mtr, iperf3 · 🔒 Surfshark, WireGuard, OpenVPN and a firewall</li>
       <li>🖥️ Remote access: SSH, mosh, sshfs, Remmina · 💬 Mattermost and ONLYOFFICE</li>
       <li>🎬 OBS Studio pre-configured for 1080p60 YouTube recording, plus Kooha and VLC</li>
+      <li>⌨️ Clevo laptops: keyboard backlight fix and <code>kbd-color</code> to switch keyboard colours</li>
       <li>🎯 44 hands-on tasks from beginner to expert</li>
     </ul>
   </section>
