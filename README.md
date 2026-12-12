@@ -46,6 +46,7 @@ Cloud · Containers · Networking · Remote access · Screen recording
 - [Clevo keyboard backlight and colours](#%EF%B8%8F-clevo-keyboard-backlight-and-colours)
 - [Troubleshooting](#-troubleshooting)
 - [Updating and uninstalling](#-updating-and-uninstalling)
+- [Where to buy a laptop with Linux pre-installed](#-where-to-buy-a-laptop-with-linux-pre-installed)
 - [Reference hardware](#-reference-hardware)
 - [Contributors](#-contributors)
 
@@ -531,6 +532,75 @@ cd ~/Linux-Engineer && git pull && ./install.sh
 **Keep your tools up to date** with your normal system updates: `sudo apt update && sudo apt upgrade` (Ubuntu), `sudo dnf upgrade` (RHEL/Rocky), or `sudo nixos-rebuild switch --upgrade` (NixOS).
 
 **Uninstalling:** the tools are ordinary system packages, so remove any of them with your package manager (`sudo apt remove …`, `sudo dnf remove …`, `flatpak uninstall …`). On NixOS, remove `./linux-engineer.nix` from the `imports` in `/etc/nixos/configuration.nix` and run `sudo nixos-rebuild switch`.
+
+---
+
+## 🛒 Where to buy a laptop with Linux pre-installed
+
+Don't want to install Linux yourself? These vendors sell laptops that arrive with Linux **already installed at the factory or shop**. Every vendor below was checked against its own website in December 2026.
+
+> [!NOTE]
+> This list only includes vendors that **ship laptops with Linux installed**. Vendors that only sell "Linux-compatible" laptops, ship with no OS, or ship Windows for you to replace are left out. Offers change by model and country, so check the OS option on the order page before you buy.
+
+### 🐧 Linux-first laptop makers
+
+Linux is the standard choice, and the hardware is picked to work with it.
+
+| Vendor | Based in | Linux it ships with |
+|---|---|---|
+| [System76](https://system76.com/) | 🇺🇸 USA | Pop!_OS or Ubuntu |
+| [TUXEDO Computers](https://www.tuxedocomputers.com/) | 🇩🇪 Germany | TUXEDO OS, Ubuntu, Kubuntu and others |
+| [Laptop With Linux](https://laptopwithlinux.com/) | 🇳🇱 Netherlands | Ubuntu, Linux Mint, Fedora and more |
+| [Purism](https://puri.sm/) | 🇺🇸 USA | PureOS (Librem laptops) |
+| [Slimbook](https://slimbook.com/) | 🇪🇸 Spain | Slimbook OS, Ubuntu, Kubuntu, Fedora, Debian, Linux Mint, openSUSE, Manjaro and more |
+| [Star Labs](https://starlabs.systems/) | 🇬🇧 UK | Ubuntu, Linux Mint, elementary OS, Manjaro, MX Linux, Zorin OS and more |
+| [Kubuntu Focus](https://kfocus.org/) | 🇺🇸 USA | Kubuntu (Kubuntu Focus Suite) |
+| [Juno Computers](https://junocomputers.com/) | 🇬🇧 UK / 🇺🇸 USA | Ubuntu |
+| [Entroware](https://www.entroware.com/) | 🇬🇧 UK | Ubuntu |
+| [NovaCustom](https://novacustom.com/) | 🇳🇱 Netherlands | Linux of your choice (also open-source Dasharo firmware) |
+| [MALIBAL](https://www.malibal.com/) | 🇺🇸 USA | Ubuntu, Kubuntu, Linux Mint and others |
+| [MNT Research](https://mntre.com/) | 🇩🇪 Germany | Debian (open-hardware MNT Reform laptops) |
+| [Pine64](https://pine64.org/) | 🇭🇰 Hong Kong | Manjaro (Pinebook Pro, ARM) |
+
+### 🏢 Big brands with a Linux option
+
+These sell mostly Windows laptops, but you can pick Linux on **selected models** when you order.
+
+| Vendor | Linux it ships with | Where to look |
+|---|---|---|
+| [Lenovo](https://www.lenovo.com/us/en/d/linux-laptops-desktops/) | Ubuntu or Fedora on selected ThinkPads | Linux laptops page, then the OS option when you configure |
+| [Dell](https://www.dell.com/en-us/shop/laptop-computers/scr/laptop/appref=ubuntu-operating-system) | Ubuntu on selected models | Ubuntu filter in Dell's laptop store |
+| [Framework](https://frame.work/laptop13pro) | Ubuntu on the pre-built Framework Laptop 13 Pro | Choose Ubuntu instead of Windows 11 when you order (the DIY Edition ships with no OS) |
+
+### 🛠️ Shops that install Linux for you
+
+Smaller shops that sell laptops with the Linux distro of your choice installed and tested before shipping.
+
+| Vendor | Based in | Linux it ships with |
+|---|---|---|
+| [ThinkPenguin](https://www.thinkpenguin.com/) | 🇺🇸 USA | Linux Mint by default, or another distro on request |
+| [The Linux Laptop Company](https://thelinuxlaptop.com/) | 🇺🇸 USA | Your choice of distro |
+| [LinuxNow](https://www.linuxnow.com.au/) | 🇦🇺 Australia | Your choice of distro |
+| [Linuxlaptop.be](https://www.linuxlaptop.be/) | 🇧🇪 Belgium | Your choice of distro |
+| [Sendero Linux](https://senderolinux.com/) | 🇺🇸 USA | Fedora Silverblue (refurbished business laptops) |
+
+<details>
+<summary><b>🚫 Checked but not listed</b></summary>
+
+<br>
+
+- **HP:** no laptops with Linux pre-installed found in its 2026 store.
+- **Minifree:** now offers services only and no longer sells laptops.
+- **Vikings:** no laptop store found.
+- **ZaReason:** closed.
+- **Ekimia** and **LinuxCertified:** their sites didn't confirm pre-installed Linux.
+
+Know a vendor that's missing, or one that stopped shipping Linux? [Open an issue](https://github.com/learnlinuxforwork/Linux-Engineer/issues).
+
+</details>
+
+> [!TIP]
+> Got a Clevo-based laptop that came **without** Linux (or with Windows)? Install a supported system, then run `./install.sh`. The [Clevo keyboard backlight](#%EF%B8%8F-clevo-keyboard-backlight-and-colours) fix runs automatically.
 
 ---
 
