@@ -57,6 +57,8 @@
   th { color: var(--text-2); font-weight: 600; }
   td:first-child { white-space: nowrap; }
   .table-wrap { overflow-x: auto; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px;
+            vertical-align: -2px; border: 1px solid var(--border); }
   footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
   @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
 </style>
@@ -129,9 +131,30 @@ cd ~/Linux-Engineer &amp;&amp; ./install.sh</code></pre>
       <tr><td><code>kbd-color 180 0 255</code></td><td>Any colour by red, green, blue (0–255)</td></tr>
       <tr><td><code>kbd-color next</code> / <code>prev</code></td><td>Step through the colours</td></tr>
       <tr><td><code>kbd-color current</code></td><td>Show the current colour</td></tr>
+      <tr><td><code>kbd-color list</code></td><td>List the colour names and values</td></tr>
+      <tr><td><code>kbd-color restore</code></td><td>Put back your last colour (runs automatically at login)</td></tr>
+      <tr><td><code>kbd-color --help</code></td><td>Show all of these commands</td></tr>
     </table>
     </div>
-    <p>Colour names: white, red, orange, yellow, green, teal, cyan, blue, violet, purple, magenta, pink.</p>
+    <h3>The 12 named colours</h3>
+    <p>The number is its place in the <code>kbd-color</code> menu; <code>next</code> and <code>prev</code> step through them in this order. Any other colour works too: give its hex code or R G B numbers.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>#</th><th>Name</th><th>R G B</th><th>Hex</th></tr>
+      <tr><td>1</td><td><span class="swatch" style="background:#FFFFFF"></span><code>white</code></td><td><code>255 255 255</code></td><td><code>#FFFFFF</code></td></tr>
+      <tr><td>2</td><td><span class="swatch" style="background:#FF0000"></span><code>red</code></td><td><code>255 0 0</code></td><td><code>#FF0000</code></td></tr>
+      <tr><td>3</td><td><span class="swatch" style="background:#FF5000"></span><code>orange</code></td><td><code>255 80 0</code></td><td><code>#FF5000</code></td></tr>
+      <tr><td>4</td><td><span class="swatch" style="background:#FFC800"></span><code>yellow</code></td><td><code>255 200 0</code></td><td><code>#FFC800</code></td></tr>
+      <tr><td>5</td><td><span class="swatch" style="background:#00FF00"></span><code>green</code></td><td><code>0 255 0</code></td><td><code>#00FF00</code></td></tr>
+      <tr><td>6</td><td><span class="swatch" style="background:#00FF78"></span><code>teal</code></td><td><code>0 255 120</code></td><td><code>#00FF78</code></td></tr>
+      <tr><td>7</td><td><span class="swatch" style="background:#00FFFF"></span><code>cyan</code></td><td><code>0 255 255</code></td><td><code>#00FFFF</code></td></tr>
+      <tr><td>8</td><td><span class="swatch" style="background:#0000FF"></span><code>blue</code></td><td><code>0 0 255</code></td><td><code>#0000FF</code></td></tr>
+      <tr><td>9</td><td><span class="swatch" style="background:#7800FF"></span><code>violet</code></td><td><code>120 0 255</code></td><td><code>#7800FF</code></td></tr>
+      <tr><td>10</td><td><span class="swatch" style="background:#B400FF"></span><code>purple</code></td><td><code>180 0 255</code></td><td><code>#B400FF</code></td></tr>
+      <tr><td>11</td><td><span class="swatch" style="background:#FF00FF"></span><code>magenta</code></td><td><code>255 0 255</code></td><td><code>#FF00FF</code></td></tr>
+      <tr><td>12</td><td><span class="swatch" style="background:#FF0078"></span><code>pink</code></td><td><code>255 0 120</code></td><td><code>#FF0078</code></td></tr>
+    </table>
+    </div>
     <p>Want a key for it? This makes <strong>Super+K</strong> switch to the next colour:</p>
 <pre><code>./hardware/clevo-keyboard-backlight.sh --shortcut</code></pre>
     <p class="muted">Brightness uses your keyboard's Fn backlight keys. Full details are in the <a href="https://github.com/learnlinuxforwork/Linux-Engineer#%EF%B8%8F-clevo-keyboard-backlight-and-colours">README</a>.</p>

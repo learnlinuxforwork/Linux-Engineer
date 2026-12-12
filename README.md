@@ -455,11 +455,30 @@ It:
 | `kbd-color 180 0 255` | Sets any colour by red, green and blue (0–255) |
 | `kbd-color next` / `kbd-color prev` | Steps through the colour list |
 | `kbd-color current` | Shows the current colour |
-| `kbd-color list` | Lists the colour names |
+| `kbd-color list` | Lists the colour names and values |
+| `kbd-color restore` | Puts back your last colour (runs automatically at login) |
+| `kbd-color --help` | Shows all of these commands |
 
 `kbd-color` is the same script, so each command also works through it directly, e.g. `./hardware/clevo-keyboard-backlight.sh color purple` or `./hardware/clevo-keyboard-backlight.sh next`.
 
-Colour names: `white` · `red` · `orange` · `yellow` · `green` · `teal` · `cyan` · `blue` · `violet` · `purple` · `magenta` · `pink`
+**The 12 named colours** (the number is its place in the `kbd-color` menu; `next` and `prev` step through them in this order):
+
+| # | Name | R G B | Hex |
+|:-:|---|---|---|
+| 1 | `white` | `255 255 255` | `#FFFFFF` |
+| 2 | `red` | `255 0 0` | `#FF0000` |
+| 3 | `orange` | `255 80 0` | `#FF5000` |
+| 4 | `yellow` | `255 200 0` | `#FFC800` |
+| 5 | `green` | `0 255 0` | `#00FF00` |
+| 6 | `teal` | `0 255 120` | `#00FF78` |
+| 7 | `cyan` | `0 255 255` | `#00FFFF` |
+| 8 | `blue` | `0 0 255` | `#0000FF` |
+| 9 | `violet` | `120 0 255` | `#7800FF` |
+| 10 | `purple` | `180 0 255` | `#B400FF` |
+| 11 | `magenta` | `255 0 255` | `#FF00FF` |
+| 12 | `pink` | `255 0 120` | `#FF0078` |
+
+Any other colour works too: give its hex code or R G B numbers.
 
 Your last colour comes back every time you log in. To switch colours from the keyboard, add a shortcut. **Super+K** then steps to the next colour:
 
