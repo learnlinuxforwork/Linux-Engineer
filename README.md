@@ -43,6 +43,7 @@ Cloud · Containers · Networking · Remote access · Screen recording
 - [Task path: beginner to expert](#-task-path-beginner-to-expert)
 - [Options](#%EF%B8%8F-options)
 - [OBS recording setup](#-obs-recording-setup)
+- [Clevo keyboard backlight and colours](#%EF%B8%8F-clevo-keyboard-backlight-and-colours)
 - [Troubleshooting](#-troubleshooting)
 - [Updating and uninstalling](#-updating-and-uninstalling)
 - [Reference hardware](#-reference-hardware)
@@ -228,6 +229,7 @@ To change what's installed later, edit `/etc/nixos/linux-engineer-settings.nix` 
 | 📊 | **Monitoring** | btop · htop |
 | 💬 | **Chat & office** | Mattermost · ONLYOFFICE |
 | 🎬 | **Media & recording** | OBS Studio (pre-configured) · Kooha · VLC |
+| 💡 | **Clevo laptops** | Keyboard backlight driver · `kbd-color` to switch keyboard colours |
 | ⌨️ | **Command line** | build tools · jq · tmux · vim · neovim · ripgrep · fd · bat · tree · rsync · pipx · ShellCheck |
 
 <details>
@@ -304,6 +306,7 @@ Before installing anything, the script checks the machine:
 | Display | | narrower than 1920 px |
 | Webcam & mic | | missing, or not the NexiGo N960E |
 | Internet | can't reach github.com | |
+| Keyboard backlight | | never (on Clevo laptops it only reports whether the driver is loaded) |
 
 Run just the check:
 
@@ -399,7 +402,7 @@ New to some of these tools? **[TASKS.md](TASKS.md)** has 44 hands-on tasks that 
 
 <br>
 
-`base` · `flatpak` · `network` · `firewall` · `vscode` · `awscli` · `gcloud` · `terraform` · `ansible` · `docker` · `virtualbox` · `kubectl` · `helm` · `gh` · `claude-code` · `kooha` · `mattermost` · `onlyoffice` · `vlc` · `surfshark` · `obs`
+`base` · `flatpak` · `network` · `firewall` · `vscode` · `awscli` · `gcloud` · `terraform` · `ansible` · `docker` · `virtualbox` · `kubectl` · `helm` · `gh` · `claude-code` · `kooha` · `mattermost` · `onlyoffice` · `vlc` · `surfshark` · `obs` · `kbd-backlight`
 
 </details>
 
@@ -425,6 +428,59 @@ Full details and the problems these settings fix are in the [OBS repo](https://g
 
 ---
 
+## ⌨️ Clevo keyboard backlight and colours
+
+Clevo laptops (also sold as TUXEDO, System76, Schenker/XMG, PCSpecialist, Eluktronics and others) light the keyboard through Clevo's firmware interface. The stock Linux kernel has no driver for it, so after a fresh install **the keyboard stays dark** and there's no backlight control.
+
+`install.sh` fixes this automatically (the `kbd-backlight` step). Non-Clevo laptops skip the step. You can also run the fix on its own:
+
+```bash
+./hardware/clevo-keyboard-backlight.sh
+```
+
+It:
+
+1. Detects a Clevo laptop by its firmware interface (WMI GUID `ABBC0F6D-…`) and checks for a keyboard backlight device.
+2. If the backlight is missing, installs TUXEDO's open-source [tuxedo-drivers](https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers) (only the keyboard modules) with **DKMS**, so the driver rebuilds itself after kernel updates.
+3. Handles **Secure Boot**: DKMS signs the driver with your distro's MOK key. If that key isn't enrolled yet, the script asks you for a one-time password. After a reboot, pick **Enroll MOK** on the blue screen, enter that password, and run the script again.
+4. Turns the backlight on, and on RGB keyboards installs **`kbd-color`** so you can change colours without sudo.
+
+### 🎨 Choosing a colour
+
+| Command | What it does |
+|---|---|
+| `kbd-color` | Shows a numbered menu of colours |
+| `kbd-color purple` | Sets a colour by name |
+| `kbd-color '#B400FF'` | Sets any colour by hex code |
+| `kbd-color 180 0 255` | Sets any colour by red, green and blue (0–255) |
+| `kbd-color next` / `kbd-color prev` | Steps through the colour list |
+| `kbd-color current` | Shows the current colour |
+| `kbd-color list` | Lists the colour names |
+
+Colour names: `white` · `red` · `orange` · `yellow` · `green` · `teal` · `cyan` · `blue` · `violet` · `purple` · `magenta` · `pink`
+
+Your last colour comes back every time you log in. To switch colours from the keyboard, add a shortcut. **Super+K** then steps to the next colour:
+
+```bash
+./hardware/clevo-keyboard-backlight.sh --shortcut                  # Super+K
+./hardware/clevo-keyboard-backlight.sh --shortcut '<Super><Alt>k'  # or your own keys
+```
+
+Brightness is separate from colour: use your keyboard's **Fn** backlight keys or the keyboard brightness slider in your desktop's settings.
+
+| Option | What it does |
+|---|---|
+| `--check` | Report only: Clevo or not, driver loaded, current colour |
+| `--color purple` | Fix if needed, then set the colour |
+| `--shortcut [KEY]` | Add the next-colour shortcut (GNOME) |
+| `--brightness N` | Set brightness 0–255 |
+| `--uninstall` | Remove the driver, `kbd-color` and the shortcut |
+
+> [!NOTE]
+> On NixOS the script prints the one line to add instead: `hardware.tuxedo-drivers.enable = true;`. White-only Clevo keyboards get the driver and brightness control, but no colour choice.
+
+---
+
 ## 🛠️ Troubleshooting
 
 | Problem | Fix |
@@ -437,6 +493,7 @@ Full details and the problems these settings fix are in the [OBS repo](https://g
 | `docker: permission denied` | Log out and back in so your new group access takes effect |
 | VirtualBox VMs won't start | See the VirtualBox notes under [After installing](#-after-installing) |
 | No webcam picture in OBS | Plug the webcam in, then rerun `./install.sh --only obs` |
+| Clevo keyboard won't light up | `./hardware/clevo-keyboard-backlight.sh` (see [Clevo keyboard backlight](#%EF%B8%8F-clevo-keyboard-backlight-and-colours)) |
 
 Still stuck? [Open an issue](https://github.com/learnlinuxforwork/Linux-Engineer/issues) and attach the log file from your home folder (`~/linux-engineer-install-<date>.log`). Check it for anything private before you post it.
 

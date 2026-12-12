@@ -187,6 +187,17 @@ check_network() {
     fi
 }
 
+# Clevo laptops need an extra driver for the keyboard backlight; the
+# kbd-backlight step installs it. Informational only, never a warning.
+check_keyboard_backlight() {
+    [ -e /sys/bus/wmi/devices/ABBC0F6D-8EA1-11D1-00A0-C90629100000 ] || return 0
+    if ls /sys/class/leds/*kbd_backlight* >/dev/null 2>&1; then
+        pf_ok "Keyboard backlight: Clevo driver loaded"
+    else
+        pf_ok "Keyboard backlight: Clevo laptop without the driver - the kbd-backlight step installs it"
+    fi
+}
+
 run_preflight() {
     heading "Hardware and OS check"
     check_os
@@ -196,6 +207,7 @@ run_preflight() {
     check_display
     check_webcam_mic
     check_network
+    check_keyboard_backlight
     echo
     if [ "$PREFLIGHT_FAILS" -gt 0 ]; then
         fail "$PREFLIGHT_FAILS check(s) failed - fix them before installing."

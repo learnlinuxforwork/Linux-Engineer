@@ -14,6 +14,9 @@ let
     "base" "flatpak" "network" "firewall" "vscode" "awscli" "gcloud" "terraform"
     "ansible" "docker" "virtualbox" "kubectl" "helm" "gh" "claude-code" "kooha" "mattermost"
     "onlyoffice" "vlc" "surfshark" "obs"
+    # Handled by hardware/clevo-keyboard-backlight.sh, which tells Clevo owners
+    # to set hardware.tuxedo-drivers.enable; nothing to do here.
+    "kbd-backlight"
   ];
 in
 {

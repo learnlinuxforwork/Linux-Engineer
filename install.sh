@@ -18,7 +18,8 @@ export PATH="/usr/local/bin:$HOME/.local/bin:$PATH"
 . "$REPO_DIR/lib/apps.sh"
 
 COMPONENTS=(base flatpak network firewall vscode awscli gcloud terraform ansible docker
-            virtualbox kubectl helm gh claude-code kooha mattermost onlyoffice vlc surfshark obs)
+            virtualbox kubectl helm gh claude-code kooha mattermost onlyoffice vlc surfshark obs
+            kbd-backlight)
 
 usage() {
     sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
@@ -120,7 +121,8 @@ Next steps:
        aws configure          gcloud init          gh auth login
        claude                 surfshark (open the app and log in)
   3. Open OBS: connect YouTube under Settings -> Stream, and pick your screen
-     in the Screen Capture source.
+     in the Screen Capture source.$(
+     [ -x "$HOME/.local/bin/kbd-color" ] && printf '\n  4. Keyboard colour: run kbd-color (menu), kbd-color purple or kbd-color next.')
 Full log: $LOG
 EOF
 [ ${#FAILED[@]} -eq 0 ]
