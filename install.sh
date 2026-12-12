@@ -106,6 +106,8 @@ else
     step surfshark   "${P}_surfshark"
     step obs         "${P}_obs"
 fi
+# Clevo laptops: installs the keyboard backlight driver only if it's missing.
+step kbd-backlight "$REPO_DIR/hardware/clevo-keyboard-backlight.sh" --yes
 
 heading "Summary"
 [ ${#INSTALLED[@]} -gt 0 ] && ok   "Installed: ${INSTALLED[*]}"
